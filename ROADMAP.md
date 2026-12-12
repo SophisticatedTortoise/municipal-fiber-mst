@@ -80,7 +80,7 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
   * *Büyük Ağ Koruması:* Bina sayısı belirli bir eşiği (örneğin 15) geçerse ekranın taşmaması için listeyi gizleyip sadece özet istatistik göster.
 
-* [ ] **Güvenli Girdi (Input Validation):**
+* [X] **Güvenli Girdi (Input Validation):**
 
   * Sayı beklenen yerde harf girilirse sonsuz döngüye girmeyi önleyen girdi temizleme mekanizması kur.
 

@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 //Standart inputda kalan fazla karakterleri satır sonuna kadar temizleme fonksiyonu.
 static void clear_input_buffer(void) {
@@ -138,7 +139,7 @@ void ui_handle_add_menu(Graph *g) {
     }
     int status_code = UI_STATUS_NONE;
     int choice = -1;
-    while (choice !=0) {
+    while (choice != 0) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
@@ -151,7 +152,7 @@ void ui_handle_add_menu(Graph *g) {
         switch (choice) {
             case 1: {
                 char name[MAX_BUILDING_NAME];
-                ui_read_line("Bina adı: " ,name, MAX_BUILDING_NAME);
+                ui_read_line("Bina adı: ", name, MAX_BUILDING_NAME);
                 const int result = graph_add_building(g, name);
                 if (result >= 0) {
                     status_code = UI_SUC_BUILDING_ADDED;
@@ -160,19 +161,19 @@ void ui_handle_add_menu(Graph *g) {
                 }
                 break;
             }
-           case 2: {
-               const int u = ui_read_int("1. Bina ID: ");
-               const int v = ui_read_int("2. Bina ID: ");
-               const double cost = ui_read_double("Maliyet (TL): ");
-               int result = graph_add_edge(g, u, v, cost);
-               if (result == SUC_FUNCTION) {
-                   status_code = UI_SUC_EDGE_ADDED;
-               } else {
-                   status_code = result;
-               }
-               break;
-           }
-           case 0:
+            case 2: {
+                const int u = ui_read_int("1. Bina ID: ");
+                const int v = ui_read_int("2. Bina ID: ");
+                const double cost = ui_read_double("Maliyet (TL): ");
+                int result = graph_add_edge(g, u, v, cost);
+                if (result == SUC_FUNCTION) {
+                    status_code = UI_SUC_EDGE_ADDED;
+                } else {
+                    status_code = result;
+                }
+                break;
+            }
+            case 0:
                 return;
             default:
                 status_code = UI_ERR_INVALID_CHOICE;
@@ -189,7 +190,7 @@ void ui_handle_remove_menu(Graph *g) {
     }
     int status_code = UI_STATUS_NONE;
     int choice = -1;
-    while (choice !=0) {
+    while (choice != 0) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
@@ -264,4 +265,26 @@ double ui_read_double(const char *prompt) {
         }
     }
     return value;
+}
+
+// Kullanıcıdan boşluk içerebilen metin satırını güvenli şekilde okuyan fonksiyon.
+void ui_read_line(const char *prompt, char *buffer, const int max_length) {
+    if (buffer == NULL || max_length <= 0) {
+        return;
+    }
+    if (prompt != NULL) {
+        printf("%s", prompt);
+    }
+    char *result = fgets(buffer, max_length, stdin);
+    if (result == NULL) {
+        buffer[0] = '\0';
+        return;
+    } else {
+        char *newLine = strchr(buffer, '\n');
+        if (newLine != NULL) {
+            *newLine = '\0';
+        } else {
+            clear_input_buffer();
+        }
+    }
 }
