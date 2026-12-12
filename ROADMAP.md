@@ -68,7 +68,7 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
 **Hedef:** İstediğin üstte durum paneli, altta işlem menüsü olan akıcı terminal deneyimini oluşturmak.
 
-* [ ] **Ekran Yenileme:** İşletim sistemine uygun ekran temizleme fonksiyonu ekle.
+* [X] **Ekran Yenileme:** İşletim sistemine uygun ekran temizleme fonksiyonu ekle.
 
 * [ ] **Üst Panel (`[MEVCUT AĞ DURUMU]`):**
 
