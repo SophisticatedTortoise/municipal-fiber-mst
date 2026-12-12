@@ -117,3 +117,13 @@ void ui_print_status(int status_code) {
             break;
     }
 }
+
+// Ana menü seçeneklerini ekrana yazdırma fonksiyonu.
+void ui_print_main_menu(void) {
+    printf("\n-------------------- ANA MENÜ --------------------\n");
+    printf("  [1] Ekle (Bina / Hat)\n");
+    printf("  [2] Sil (Bina / Hat)\n");
+    printf("  [3] Ağı Sıfırla\n");
+    printf("  [0] Çıkış\n");
+    printf("--------------------------------------------------\n");
+}
