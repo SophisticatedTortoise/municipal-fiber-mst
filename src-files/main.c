@@ -7,6 +7,8 @@
 #include "graph.h"
 #include "ui.h"
 
+#define QUIT_SECONDS 5
+
 int main(void) {
     //Türkçe harflerin okunmasını düzeltmek için ekledim.
 #ifdef _WIN32
@@ -61,12 +63,17 @@ int main(void) {
                 break;
             }
             case 0:
-                printf("\n[BİLGİ] Programdan çıkılıyor. İyi günler!\n");
+                for (int i = QUIT_SECONDS; i > 0; i--) {
+                    ui_clear_screen();
+                    ui_draw_dashboard(&g);
+                    printf(COLOR_CYAN "[BİLGİ] Programdan %d saniye içinde çıkılıyor. İyi günler!" COLOR_RESET "\n", i);
+                    ui_print_main_menu();
 #ifdef _WIN32
-                Sleep(3000); //Windowsta sleep değeri milisaniyeden hesaplanır ondan yine sadece Windowsa göre baktık.
+                    Sleep(1000); //Windowsta sleep değeri milisaniyeden hesaplanır ondan yine sadece Windowsa göre baktık.
 #else
-                sleep(3);
+                    sleep(1);
 #endif
+                }
                 break;
             default:
                 status_code = UI_ERR_INVALID_CHOICE;
