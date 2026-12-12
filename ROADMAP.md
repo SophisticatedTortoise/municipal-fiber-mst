@@ -88,9 +88,9 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
 * [ ] **Alt Menüler:**
 
-  * `1. Ekle` -> Alt menü: (1) Bina Ekle, (2) Fiber Hattı Ekle, (0) Ana Menü
+  * [x] `1. Ekle` -> Alt menü: (1) Bina Ekle, (2) Fiber Hattı Ekle, (0) Ana Menü
 
-  * `2. Sil` -> Alt menü: (1) Bina Sil, (2) Fiber Hattı Sil, (0) Ana Menü
+  * [ ] `2. Sil` -> Alt menü: (1) Bina Sil, (2) Fiber Hattı Sil, (0) Ana Menü
 
 ### Faz 3: MST Algoritması ve Maliyet Analizi
 

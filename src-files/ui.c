@@ -32,7 +32,7 @@ void ui_wait_enter(void) {
 //Mevcut ağın özet istatistiklerini, binalarını ve fiber hatlarını üst panelde listeleyen fonksiyon.
 void ui_draw_dashboard(const Graph *g) {
     if (g == NULL) {
-        printf("[HATA] Ağ verisi bulunamadı (NULL).\n");
+        printf("[HATA] Geçersiz veya boş veri (NULL).\n");
         return;
     }
     int max_edge_count = (g->building_count * (g->building_count - 1)) / 2;
@@ -126,4 +126,57 @@ void ui_print_main_menu(void) {
     printf("  [3] Ağı Sıfırla\n");
     printf("  [0] Çıkış\n");
     printf("--------------------------------------------------\n");
+}
+
+//├───────────────────────────────┤ ALT MENÜ YARDIMCI FONKSİYONLARI ├───────────────────────────────┤
+
+// Bina ve fiber hat ekleme alt menüsünü yöneten fonksiyon.
+void ui_handle_add_menu(Graph *g) {
+    if (g == NULL) {
+        printf("[HATA] Geçersiz veya boş veri (NULL).\n");
+        return;
+    }
+    int status_code = UI_STATUS_NONE;
+    int choice = -1;
+    while (choice !=0) {
+        ui_clear_screen();
+        ui_draw_dashboard(g);
+        ui_print_status(status_code);
+        printf("\n------------------ EKLE MENUSU -------------------\n");
+        printf("  [1] Bina Ekle\n");
+        printf("  [2] Fiber Hat Ekle\n");
+        printf("  [0] Ana Menüye Dön\n");
+        printf("--------------------------------------------------\n");
+        choice = ui_read_int("Seçiminiz: ");
+        switch (choice) {
+            case 1: {
+                char name[MAX_BUILDING_NAME];
+                ui_read_line("Bina adı: " ,name, MAX_BUILDING_NAME);
+                const int result = graph_add_building(g, name);
+                if (result >= 0) {
+                    status_code = UI_SUC_BUILDING_ADDED;
+                } else {
+                    status_code = result;
+                }
+                break;
+            }
+           case 2: {
+               const int u = ui_read_int("1. Bina ID: ");
+               const int v = ui_read_int("2. Bina ID: ");
+               const double cost = ui_read_double("Maliyet (TL): ");
+               int result = graph_add_edge(g, u, v, cost);
+               if (result == SUC_FUNCTION) {
+                   status_code = UI_SUC_EDGE_ADDED;
+               } else {
+                   status_code = result;
+               }
+               break;
+           }
+           case 0:
+                return;
+            default:
+                status_code = UI_ERR_INVALID_CHOICE;
+                break;
+        }
+    }
 }
