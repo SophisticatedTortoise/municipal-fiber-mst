@@ -38,13 +38,17 @@ int main(void) {
                 ui_handle_remove_menu(&g);
                 break;
             case 3: {
+                if (g.building_count == 0) {
+                    status_code = UI_INFO_GRAPH_EMPTY;
+                    break;
+                }
                 char answer[8];
                 int confirmed = -1;
                 while (confirmed == -1) {
-                    ui_read_line("[UYARI] Tüm ağ silinecek! Onaylıyor musunuz? (E: Evet, H: Hayır): ", answer, 8);
+                    ui_read_line(COLOR_CYAN "[BİLGİ]" COLOR_RESET " Tüm ağ silinecek! Onaylıyor musunuz? (E: Evet, H: Hayır): ", answer, 8);
                     if ((answer[0] == 'E' || answer[0] == 'e') && answer[1] == '\0') confirmed = 1;
                     else if ((answer[0] == 'H' || answer[0] == 'h') && answer[1] == '\0') confirmed = 0;
-                    else printf("[UYARI] Lütfen sadece 'E' veya 'H' girin.\n");
+                    else printf(COLOR_CYAN "[BİLGİ]" COLOR_RESET " Lütfen sadece 'E' veya 'H' girin.\n");
                 }
                 if (confirmed == 1) {
                     int reset_result = graph_reset(&g);
@@ -58,6 +62,11 @@ int main(void) {
             }
             case 0:
                 printf("\n[BİLGİ] Programdan çıkılıyor. İyi günler!\n");
+#ifdef _WIN32
+                Sleep(3000); //Windowsta sleep değeri milisaniyeden hesaplanır ondan yine sadece Windowsa göre baktık.
+#else
+                sleep(3);
+#endif
                 break;
             default:
                 status_code = UI_ERR_INVALID_CHOICE;

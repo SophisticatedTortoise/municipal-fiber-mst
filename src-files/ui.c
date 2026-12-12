@@ -24,7 +24,7 @@ void ui_clear_screen(void) {
 
 //Kullanıcının ekrandaki bilgiyi okuyabilmesi için Enter tuşuna basmasını bekleten fonksiyon.
 void ui_wait_enter(void) {
-    printf("Devam etmek için Enter'a basın.");
+    printf(UI_MUTED "Devam etmek için Enter'a basın." COLOR_RESET);
     clear_input_buffer();
 }
 
@@ -33,38 +33,42 @@ void ui_wait_enter(void) {
 //Mevcut ağın özet istatistiklerini, binalarını ve fiber hatlarını üst panelde listeleyen fonksiyon.
 void ui_draw_dashboard(const Graph *g) {
     if (g == NULL) {
-        printf("[HATA] Geçersiz veya boş veri (NULL).\n");
+        printf(COLOR_RED "[HATA] Geçersiz veya boş veri (NULL)." COLOR_RESET "\n");
         return;
     }
     int max_edge_count = (g->building_count * (g->building_count - 1)) / 2;
-    printf("================ MEVCUT AĞ DURUMU ================\n");
-    printf("Binalar: %d | Hatlar: %d/%d | Toplam Maliyet: %.2f TL\n", g->building_count, g->edge_count, max_edge_count,
-           graph_total_cost(g));
-    printf("--------------------------------------------------\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━ " UI_TITLE "MEVCUT AĞ DURUMU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_SUBHEAD "Binalar: " UI_VALUE "%d" COLOR_RESET UI_BORDER " │ ", g->building_count);
+    printf(UI_SUBHEAD "Hatlar: " UI_VALUE "%d/%d" COLOR_RESET UI_BORDER " │ ", g->edge_count, max_edge_count);
+    printf(UI_SUBHEAD "Toplam Maliyet: " UI_VALUE "%.2f TL" COLOR_RESET "\n", graph_total_cost(g));
+    printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
 
     if (g->building_count > UI_MAX_DISPLAY_BUILDINGS || g->edge_count > UI_MAX_DISPLAY_EDGES) {
-        printf("[BİLGİ] Ağ büyük olduğu için detay listesi gizlendi.\n");
-        printf("==================================================\n");
+        printf(COLOR_CYAN "[BİLGİ] Ağ büyük olduğu için detay listesi gizlendi." COLOR_RESET "\n");
+        printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
         return;
     }
-    printf("Binalar:\n");
+    printf(UI_SUBHEAD "Binalar:" COLOR_RESET "\n");
     if (g->building_count <= 0) {
-        printf("Henüz eklenmiş bir bina yok!\n");
+        printf(UI_MUTED "Henüz eklenmiş bir bina yok!" COLOR_RESET "\n");
     } else {
         for (int i = 0; i != g->building_count; i++) {
-            printf("  [%d] %s\n", i, g->buildings[i].name);
+            printf("  " UI_KEY "[%d]" COLOR_RESET UI_TEXT " %s" COLOR_RESET "\n", i, g->buildings[i].name);
         }
     }
-    printf("\nFiber Hatlar:\n");
+    printf("\n" UI_SUBHEAD "Fiber Hatlar:" COLOR_RESET "\n");
     if (g->edge_count <= 0) {
-        printf("Henüz eklenmiş bir hat yok!\n");
+        printf(UI_MUTED "Henüz eklenmiş bir hat yok!" COLOR_RESET "\n");
     } else {
         for (int i = 0; i != g->edge_count; i++) {
-            printf("  (%d) %s <-> (%d) %s : %.2f TL\n", g->edges[i].u, g->buildings[g->edges[i].u].name, g->edges[i].v,
-                   g->buildings[g->edges[i].v].name, g->edges[i].cost);
+            printf("  " UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER "<-> "
+                   UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER ": " UI_VALUE "%.2f TL" COLOR_RESET "\n",
+                   g->edges[i].u, g->buildings[g->edges[i].u].name,
+                   g->edges[i].v, g->buildings[g->edges[i].v].name,
+                   g->edges[i].cost);
         }
     }
-    printf("==================================================\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
 }
 
 // İşlem sonucuna karşılık gelen başarı veya hata mesajını ekrana yazdırma fonksiyonu.
@@ -72,61 +76,73 @@ void ui_print_status(int status_code) {
     if (status_code == UI_STATUS_NONE) return;
     switch (status_code) {
         case SUC_FUNCTION:
-            printf("[BAŞARILI] İşlem başarıyla tamamlandı.\n");
+            printf(COLOR_GREEN "[BAŞARILI] İşlem başarıyla tamamlandı." COLOR_RESET "\n");
             break;
         case UI_SUC_BUILDING_ADDED:
-            printf("[BAŞARILI] Yeni bina eklendi.\n");
+            printf(COLOR_GREEN "[BAŞARILI] Yeni bina eklendi." COLOR_RESET "\n");
             break;
         case UI_SUC_BUILDING_REMOVED:
-            printf("[BAŞARILI] Bina ve bağlı hatları silindi.\n");
+            printf(COLOR_GREEN "[BAŞARILI] Bina ve bağlı hatları silindi." COLOR_RESET "\n");
             break;
         case UI_SUC_EDGE_ADDED:
-            printf("[BAŞARILI] Fiber hat eklendi.\n");
+            printf(COLOR_GREEN "[BAŞARILI] Fiber hat eklendi." COLOR_RESET "\n");
             break;
         case UI_SUC_EDGE_REMOVED:
-            printf("[BAŞARILI] Fiber hat silindi.\n");
+            printf(COLOR_GREEN "[BAŞARILI] Fiber hat silindi." COLOR_RESET "\n");
             break;
         case UI_SUC_GRAPH_RESET:
-            printf("[BAŞARILI] Ağ tamamen sıfırlandı.\n");
+            printf(COLOR_GREEN "[BAŞARILI] Ağ tamamen sıfırlandı." COLOR_RESET "\n");
             break;
         case UI_ERR_INVALID_CHOICE:
-            printf("[HATA] Geçersiz menü seçimi.\n");
+            printf(COLOR_RED "[HATA] Geçersiz menü seçimi." COLOR_RESET "\n");
+            break;
+        case UI_ERR_MIN_BUILDINGS:
+            printf(COLOR_RED "[HATA] Fiber hat eklemek için en az 2 bina gereklidir." COLOR_RESET "\n");
+            break;
+        case UI_ERR_NO_BUILDINGS:
+            printf(COLOR_RED "[HATA] Silinecek bina bulunmuyor." COLOR_RESET "\n");
+            break;
+        case UI_ERR_NO_EDGES:
+            printf(COLOR_RED "[HATA] Silinecek fiber hat bulunmuyor." COLOR_RESET "\n");
+            break;
+        case UI_INFO_GRAPH_EMPTY:
+            printf(COLOR_CYAN "[BİLGİ] Ağ zaten boş, sıfırlanacak veri yok." COLOR_RESET "\n");
             break;
         case ERR_NULL:
-            printf("[HATA] Geçersiz veya boş veri (NULL).\n");
+            printf(COLOR_RED "[HATA] Geçersiz veya boş veri (NULL)." COLOR_RESET "\n");
             break;
         case ERR_MEM:
-            printf("[HATA] Bellek tahsis edilemedi.\n");
+            printf(COLOR_RED "[HATA] Bellek tahsis edilemedi." COLOR_RESET "\n");
             break;
         case ERR_INVALID_ID:
-            printf("[HATA] Geçersiz bina ID'si.\n");
+            printf(COLOR_RED "[HATA] Geçersiz bina ID'si." COLOR_RESET "\n");
             break;
         case ERR_SELF_LOOP:
-            printf("[HATA] Bir bina kendisine bağlanamaz.\n");
+            printf(COLOR_RED "[HATA] Bir bina kendisine bağlanamaz." COLOR_RESET "\n");
             break;
         case ERR_INVALID_COST:
-            printf("[HATA] Maliyet sıfırdan büyük olmalıdır.\n");
+            printf(COLOR_RED "[HATA] Maliyet sıfırdan büyük olmalıdır." COLOR_RESET "\n");
             break;
         case ERR_EDGE_EXISTS:
-            printf("[HATA] Bu iki bina arasında zaten bir hat var.\n");
+            printf(COLOR_RED "[HATA] Bu iki bina arasında zaten bir hat var." COLOR_RESET "\n");
             break;
         case ERR_NOT_FOUND:
-            printf("[HATA] Aranan bina veya hat bulunamadı.\n");
+            printf(COLOR_RED "[HATA] Aranan bina veya hat bulunamadı." COLOR_RESET "\n");
             break;
         default:
-            printf("[HATA] Bilinmeyen işlem durumu.\n");
+            printf(COLOR_RED "[HATA] Bilinmeyen işlem durumu." COLOR_RESET "\n");
             break;
     }
 }
 
 // Ana menü seçeneklerini ekrana yazdırma fonksiyonu.
 void ui_print_main_menu(void) {
-    printf("\n-------------------- ANA MENÜ --------------------\n");
-    printf("  [1] Ekle (Bina / Hat)\n");
-    printf("  [2] Sil (Bina / Hat)\n");
-    printf("  [3] Ağı Sıfırla\n");
-    printf("  [0] Çıkış\n");
-    printf("--------------------------------------------------\n");
+    printf("\n" UI_BORDER "──────────────────── " UI_TITLE "ANA MENÜ" COLOR_RESET UI_BORDER " ────────────────────" COLOR_RESET "\n");
+    printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Ekle (Bina / Hat)" COLOR_RESET "\n");
+    printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Sil (Bina / Hat)" COLOR_RESET "\n");
+    printf("  " UI_KEY "[3]" COLOR_RESET UI_TEXT " Ağı Sıfırla" COLOR_RESET "\n");
+    printf("  " UI_MUTED "[0] Çıkış" COLOR_RESET "\n");
+    printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
 }
 
 //├───────────────────────────────┤ ALT MENÜ YARDIMCI FONKSİYONLARI ├───────────────────────────────┤
@@ -134,7 +150,7 @@ void ui_print_main_menu(void) {
 // Bina ve fiber hat ekleme alt menüsünü yöneten fonksiyon.
 void ui_handle_add_menu(Graph *g) {
     if (g == NULL) {
-        printf("[HATA] Geçersiz veya boş veri (NULL).\n");
+        printf(COLOR_RED "[HATA] Geçersiz veya boş veri (NULL)." COLOR_RESET "\n");
         return;
     }
     int status_code = UI_STATUS_NONE;
@@ -143,11 +159,11 @@ void ui_handle_add_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf("\n----------------- EKLEME MENÜSÜ ------------------\n");
-        printf("  [1] Bina Ekle\n");
-        printf("  [2] Fiber Hat Ekle\n");
-        printf("  [0] Ana Menüye Dön\n");
-        printf("--------------------------------------------------\n");
+        printf("\n" UI_BORDER "───────────────── " UI_TITLE "EKLEME MENÜSÜ" COLOR_RESET UI_BORDER " ──────────────────" COLOR_RESET "\n");
+        printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Bina Ekle" COLOR_RESET "\n");
+        printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Fiber Hat Ekle" COLOR_RESET "\n");
+        printf("  " UI_MUTED "[0] Ana Menüye Dön" COLOR_RESET "\n");
+        printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
         choice = ui_read_int("Seçiminiz: ");
         switch (choice) {
             case 1: {
@@ -162,6 +178,10 @@ void ui_handle_add_menu(Graph *g) {
                 break;
             }
             case 2: {
+                if (g->building_count < 2) {
+                    status_code = UI_ERR_MIN_BUILDINGS;
+                    break;
+                }
                 const int u = ui_read_int("1. Bina ID: ");
                 const int v = ui_read_int("2. Bina ID: ");
                 const double cost = ui_read_double("Maliyet (TL): ");
@@ -185,7 +205,7 @@ void ui_handle_add_menu(Graph *g) {
 // Bina ve fiber hat silme alt menüsünü yöneten fonksiyon.
 void ui_handle_remove_menu(Graph *g) {
     if (g == NULL) {
-        printf("[HATA] Geçersiz veya boş veri (NULL).\n");
+        printf(COLOR_RED "[HATA] Geçersiz veya boş veri (NULL)." COLOR_RESET "\n");
         return;
     }
     int status_code = UI_STATUS_NONE;
@@ -194,14 +214,18 @@ void ui_handle_remove_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf("\n----------------- SİLME MENÜSÜ -------------------\n");
-        printf("  [1] Bina Sil\n");
-        printf("  [2] Fiber Hat Sil\n");
-        printf("  [0] Ana Menüye Dön\n");
-        printf("--------------------------------------------------\n");
+        printf("\n" UI_BORDER "────────────────── " UI_TITLE "SİLME MENÜSÜ" COLOR_RESET UI_BORDER " ──────────────────" COLOR_RESET "\n");
+        printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Bina Sil" COLOR_RESET "\n");
+        printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Fiber Hat Sil" COLOR_RESET "\n");
+        printf("  " UI_MUTED "[0] Ana Menüye Dön" COLOR_RESET "\n");
+        printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
         choice = ui_read_int("Seçiminiz: ");
         switch (choice) {
             case 1: {
+                if (g->building_count <= 0) {
+                    status_code = UI_ERR_NO_BUILDINGS;
+                    break;
+                }
                 const int id = ui_read_int("Bina ID: ");
                 int result = graph_remove_building(g, id);
                 if (result == SUC_FUNCTION) {
@@ -212,6 +236,10 @@ void ui_handle_remove_menu(Graph *g) {
                 break;
             }
             case 2: {
+                if (g->edge_count <= 0) {
+                    status_code = UI_ERR_NO_EDGES;
+                    break;
+                }
                 const int u = ui_read_int("1. Bina ID: ");
                 const int v = ui_read_int("2. Bina ID: ");
                 int result = graph_remove_edge(g, u, v);
@@ -239,12 +267,12 @@ int ui_read_int(const char *prompt) {
     int value = 0;
     while (result != 1) {
         if (prompt != NULL) {
-            printf("%s", prompt);
+            printf(UI_TITLE "%s" COLOR_RESET, prompt);
         }
         result = scanf("%d", &value);
         clear_input_buffer();
         if (result != 1) {
-            printf("[HATA] Lütfen geçerli bir tam sayı girin.\n");
+            printf(COLOR_RED "[HATA] Lütfen geçerli bir tam sayı girin." COLOR_RESET "\n");
         }
     }
     return value;
@@ -256,12 +284,12 @@ double ui_read_double(const char *prompt) {
     double value = 0.0;
     while (result != 1) {
         if (prompt != NULL) {
-            printf("%s", prompt);
+            printf(UI_TITLE "%s" COLOR_RESET, prompt);
         }
         result = scanf("%lf", &value);
         clear_input_buffer();
         if (result != 1) {
-            printf("[HATA] Lütfen geçerli bir sayı girin.\n");
+            printf(COLOR_RED "[HATA] Lütfen geçerli bir sayı girin." COLOR_RESET "\n");
         }
     }
     return value;
@@ -273,7 +301,7 @@ void ui_read_line(const char *prompt, char *buffer, const int max_length) {
         return;
     }
     if (prompt != NULL) {
-        printf("%s", prompt);
+        printf(UI_TITLE "%s" COLOR_RESET, prompt);
     }
     char *result = fgets(buffer, max_length, stdin);
     if (result == NULL) {
