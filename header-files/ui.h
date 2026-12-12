@@ -2,6 +2,7 @@
 #define UI_H
 
 #include "graph.h"
+#include "mst.h"
 
 //├───────────────────────────────┤ EKRAN LİMİT SABİTLERİ ├───────────────────────────────┤
 
@@ -59,6 +60,9 @@ void ui_print_status(int status_code);
 
 // Ana menü seçeneklerini ekrana yazdıran fonksiyon.
 void ui_print_main_menu(void);
+
+// Hesaplanan Kruskal MST sonucunu, maliyet tasarrufunu ve seçilen hatları ekrana yazdıran fonksiyon.
+void ui_draw_mst_report(const Graph *g, const MSTResult *res);
 
 //├───────────────────────────────┤ ALT MENÜ YÖNETİCİ FONKSİYONLARI ├───────────────────────────────┤
 

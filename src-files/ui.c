@@ -4,14 +4,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-//Standart inputda kalan fazla karakterleri satır sonuna kadar temizleme fonksiyonu.
+// Standart inputta kalan fazla karakterleri satır sonuna kadar temizleme fonksiyonu.
 static void clear_input_buffer(void) {
     int c;
     while ((c = getchar()) != EOF && c != '\n') {
     }
 }
 
-//├───────────────────────────────┤ EKRAN KONTROLÜ FONKSIYONLARI ├───────────────────────────────┤
+//├───────────────────────────────┤ EKRAN KONTROLÜ FONKSİYONLARI ├───────────────────────────────┤
 
 // İşletim sistemine uygun komutu çalıştırarak terminal ekranını temizleme fonksiyonu.
 void ui_clear_screen(void) {
@@ -22,7 +22,7 @@ void ui_clear_screen(void) {
 #endif
 }
 
-//Kullanıcının ekrandaki bilgiyi okuyabilmesi için Enter tuşuna basmasını bekleten fonksiyon.
+// Kullanıcının ekrandaki bilgiyi okuyabilmesi için Enter tuşuna basmasını bekleten fonksiyon.
 void ui_wait_enter(void) {
     printf(UI_MUTED "Devam etmek için Enter'a basın." COLOR_RESET);
     clear_input_buffer();
@@ -30,22 +30,22 @@ void ui_wait_enter(void) {
 
 //├───────────────────────────────┤ DASHBOARD, DURUM MESAJI VE ANA MENÜ FONKSİYONLARI ├───────────────────────────────┤
 
-//Mevcut ağın özet istatistiklerini, binalarını ve fiber hatlarını üst panelde listeleyen fonksiyon.
+// Mevcut ağın özet istatistiklerini, binalarını ve fiber hatlarını üst panelde listeleyen fonksiyon.
 void ui_draw_dashboard(const Graph *g) {
     if (g == NULL) {
         printf(COLOR_RED "[HATA] Geçersiz veya boş veri (NULL)." COLOR_RESET "\n");
         return;
     }
     int max_edge_count = (g->building_count * (g->building_count - 1)) / 2;
-    printf(UI_BORDER "━━━━━━━━━━━━━━━━ " UI_TITLE "MEVCUT AĞ DURUMU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━ " UI_TITLE "MEVCUT AĞ DURUMU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
     printf(UI_SUBHEAD "Binalar: " UI_VALUE "%d" COLOR_RESET UI_BORDER " │ ", g->building_count);
     printf(UI_SUBHEAD "Hatlar: " UI_VALUE "%d/%d" COLOR_RESET UI_BORDER " │ ", g->edge_count, max_edge_count);
     printf(UI_SUBHEAD "Toplam Maliyet: " UI_VALUE "%.2f TL" COLOR_RESET "\n", graph_total_cost(g));
-    printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
 
     if (g->building_count > UI_MAX_DISPLAY_BUILDINGS || g->edge_count > UI_MAX_DISPLAY_EDGES) {
         printf(COLOR_CYAN "[BİLGİ] Ağ büyük olduğu için detay listesi gizlendi." COLOR_RESET "\n");
-        printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+        printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
         return;
     }
     printf(UI_SUBHEAD "Binalar:" COLOR_RESET "\n");
@@ -68,7 +68,7 @@ void ui_draw_dashboard(const Graph *g) {
                    g->edges[i].cost);
         }
     }
-    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
 }
 
 // İşlem sonucuna karşılık gelen başarı veya hata mesajını ekrana yazdırma fonksiyonu.
@@ -129,6 +129,12 @@ void ui_print_status(int status_code) {
         case ERR_NOT_FOUND:
             printf(COLOR_RED "[HATA] Aranan bina veya hat bulunamadı." COLOR_RESET "\n");
             break;
+        case ERR_MST_MIN_BUILDINGS:
+            printf(COLOR_RED "[HATA] MST hesaplamak için minimum 2 bina gerekir." COLOR_RESET "\n");
+            break;
+        case ERR_MST_NO_EDGES:
+            printf(COLOR_RED "[HATA] MST hesaplamak için en az 1 fiber hat gerekir." COLOR_RESET "\n");
+            break;
         default:
             printf(COLOR_RED "[HATA] Bilinmeyen işlem durumu." COLOR_RESET "\n");
             break;
@@ -137,12 +143,56 @@ void ui_print_status(int status_code) {
 
 // Ana menü seçeneklerini ekrana yazdırma fonksiyonu.
 void ui_print_main_menu(void) {
-    printf("\n" UI_BORDER "──────────────────── " UI_TITLE "ANA MENÜ" COLOR_RESET UI_BORDER " ────────────────────" COLOR_RESET "\n");
+    printf("\n" UI_BORDER "─────────────────────────── " UI_TITLE "ANA MENÜ" COLOR_RESET UI_BORDER " ───────────────────────────" COLOR_RESET "\n");
     printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Ekle (Bina / Hat)" COLOR_RESET "\n");
     printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Sil (Bina / Hat)" COLOR_RESET "\n");
-    printf("  " UI_KEY "[3]" COLOR_RESET UI_TEXT " Ağı Sıfırla" COLOR_RESET "\n");
+    printf("  " UI_KEY "[3]" COLOR_RESET UI_TEXT " MST Hesapla (Ağı Optimize Et)" COLOR_RESET "\n");
+    printf("  " UI_KEY "[4]" COLOR_RESET UI_TEXT " Ağı Sıfırla" COLOR_RESET "\n");
     printf("  " UI_MUTED "[0] Çıkış" COLOR_RESET "\n");
-    printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+}
+
+// Hesaplanan Kruskal MST sonucunu, maliyet tasarrufunu ve seçilen hatları ekrana yazdıran fonksiyon.
+void ui_draw_mst_report(const Graph *g, const MSTResult *res) {
+    if (g == NULL || res == NULL) return;
+    char p[4];
+    if (res->is_connected) {
+        strcpy(p, "MST");
+    } else {
+        strcpy(p, "MSF");
+    }
+    ui_clear_screen();
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━ " UI_TITLE "KRUSKAL MST SONUÇ RAPORU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_SUBHEAD "Bağlantı Durumu: " COLOR_RESET);
+    if (res->is_connected == true) {
+        printf(COLOR_GREEN "TAM BAĞLI (Tek Ağ)" COLOR_RESET "\n");
+    } else {
+        printf(UI_TEXT "KOPUK (%d bağımsız küme)" COLOR_RESET "\n", res->component_count);
+        printf(COLOR_YELLOW "[UYARI] Ağda bağlantısız binalar var; bağlı kümeler için en dü-\nşük maliyetli orman (MSF) hesaplandı." COLOR_RESET "\n");
+    }
+    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_SUBHEAD "Maliyet ve Performans Özeti:" COLOR_RESET "\n");
+    printf("  " UI_KEY "Orijinal Ağ Maliyeti   : " COLOR_RESET UI_TEXT "%.2f TL" COLOR_RESET "\n", res->original_cost);
+    printf("  " UI_KEY "Optimize (%s) Maliyet : " COLOR_RESET UI_TEXT "%.2f TL" COLOR_RESET "\n", p, res->mst_cost);
+    printf("  " UI_KEY "Toplam Tasarruf        : " COLOR_RESET UI_TEXT "%.2f TL (%.2f%%)" COLOR_RESET "\n", res->savings_amount, res->savings_percentage);
+    printf("  " UI_KEY "Seçilen Hat Sayısı     : " COLOR_RESET UI_TEXT "%d / %d hat" COLOR_RESET "\n", res->edge_count, g->edge_count);
+    printf("  " UI_KEY "Hesaplama Süresi       : " COLOR_RESET UI_TEXT "%.3f ms" COLOR_RESET "\n", res->elapsed_time);
+    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_SUBHEAD "Seçilen Fiber Hatlar (En düşük maliyetli):" COLOR_RESET "\n");
+
+    int display_limit = (res->edge_count > UI_MAX_DISPLAY_EDGES) ? UI_MAX_DISPLAY_EDGES : res->edge_count;
+    for (int i = 0; i < display_limit; i++) {
+        printf("  " UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER "<-> "
+               UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER ": " UI_VALUE "%.2f TL" COLOR_RESET "\n",
+               res->edges[i].u, g->buildings[res->edges[i].u].name,
+               res->edges[i].v, g->buildings[res->edges[i].v].name,
+               res->edges[i].cost);
+    }
+    if (res->edge_count > UI_MAX_DISPLAY_EDGES) {
+        printf("  " UI_MUTED "... ve %d hat daha (toplam %d hat)" COLOR_RESET "\n", res->edge_count - UI_MAX_DISPLAY_EDGES, res->edge_count);
+    }
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    ui_wait_enter();
 }
 
 //├───────────────────────────────┤ ALT MENÜ YARDIMCI FONKSİYONLARI ├───────────────────────────────┤
@@ -159,11 +209,11 @@ void ui_handle_add_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf("\n" UI_BORDER "───────────────── " UI_TITLE "EKLEME MENÜSÜ" COLOR_RESET UI_BORDER " ──────────────────" COLOR_RESET "\n");
+        printf("\n" UI_BORDER "──────────────────────── " UI_TITLE "EKLEME MENÜSÜ" COLOR_RESET UI_BORDER " ─────────────────────────" COLOR_RESET "\n");
         printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Bina Ekle" COLOR_RESET "\n");
         printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Fiber Hat Ekle" COLOR_RESET "\n");
         printf("  " UI_MUTED "[0] Ana Menüye Dön" COLOR_RESET "\n");
-        printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
+        printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
         choice = ui_read_int("Seçiminiz: ");
         switch (choice) {
             case 1: {
@@ -214,11 +264,12 @@ void ui_handle_remove_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf("\n" UI_BORDER "────────────────── " UI_TITLE "SİLME MENÜSÜ" COLOR_RESET UI_BORDER " ──────────────────" COLOR_RESET "\n");
+        printf(
+            "\n" UI_BORDER "───────────────────────── " UI_TITLE "SİLME MENÜSÜ" COLOR_RESET UI_BORDER " ─────────────────────────" COLOR_RESET "\n");
         printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Bina Sil" COLOR_RESET "\n");
         printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Fiber Hat Sil" COLOR_RESET "\n");
         printf("  " UI_MUTED "[0] Ana Menüye Dön" COLOR_RESET "\n");
-        printf(UI_BORDER "──────────────────────────────────────────────────" COLOR_RESET "\n");
+        printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
         choice = ui_read_int("Seçiminiz: ");
         switch (choice) {
             case 1: {
