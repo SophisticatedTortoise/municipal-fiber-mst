@@ -86,11 +86,11 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
   * Bina isimlerinde boşluk olabileceği için (örn. "Belediye Binası") satır bazlı okuma yap.
 
-* [ ] **Alt Menüler:**
+* [X] **Alt Menüler:**
 
   * [x] `1. Ekle` -> Alt menü: (1) Bina Ekle, (2) Fiber Hattı Ekle, (0) Ana Menü
 
-  * [ ] `2. Sil` -> Alt menü: (1) Bina Sil, (2) Fiber Hattı Sil, (0) Ana Menü
+  * [X] `2. Sil` -> Alt menü: (1) Bina Sil, (2) Fiber Hattı Sil, (0) Ana Menü
 
 ### Faz 3: MST Algoritması ve Maliyet Analizi
 

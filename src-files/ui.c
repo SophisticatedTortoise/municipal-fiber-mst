@@ -142,7 +142,7 @@ void ui_handle_add_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf("\n------------------ EKLE MENUSU -------------------\n");
+        printf("\n----------------- EKLEME MENÜSÜ ------------------\n");
         printf("  [1] Bina Ekle\n");
         printf("  [2] Fiber Hat Ekle\n");
         printf("  [0] Ana Menüye Dön\n");
@@ -173,6 +173,55 @@ void ui_handle_add_menu(Graph *g) {
                break;
            }
            case 0:
+                return;
+            default:
+                status_code = UI_ERR_INVALID_CHOICE;
+                break;
+        }
+    }
+}
+
+// Bina ve fiber hat silme alt menüsünü yöneten fonksiyon.
+void ui_handle_remove_menu(Graph *g) {
+    if (g == NULL) {
+        printf("[HATA] Geçersiz veya boş veri (NULL).\n");
+        return;
+    }
+    int status_code = UI_STATUS_NONE;
+    int choice = -1;
+    while (choice !=0) {
+        ui_clear_screen();
+        ui_draw_dashboard(g);
+        ui_print_status(status_code);
+        printf("\n----------------- SİLME MENÜSÜ -------------------\n");
+        printf("  [1] Bina Sil\n");
+        printf("  [2] Fiber Hat Sil\n");
+        printf("  [0] Ana Menüye Dön\n");
+        printf("--------------------------------------------------\n");
+        choice = ui_read_int("Seçiminiz: ");
+        switch (choice) {
+            case 1: {
+                const int id = ui_read_int("Bina ID: ");
+                int result = graph_remove_building(g, id);
+                if (result == SUC_FUNCTION) {
+                    status_code = UI_SUC_BUILDING_REMOVED;
+                } else {
+                    status_code = result;
+                }
+                break;
+            }
+            case 2: {
+                const int u = ui_read_int("1. Bina ID: ");
+                const int v = ui_read_int("2. Bina ID: ");
+                int result = graph_remove_edge(g, u, v);
+                if (result == SUC_FUNCTION) {
+                    status_code = UI_SUC_EDGE_REMOVED;
+                } else {
+                    status_code = result;
+                }
+                break;
+            }
+            case 0:
                 return;
             default:
                 status_code = UI_ERR_INVALID_CHOICE;
