@@ -4,19 +4,63 @@
 #include <stdlib.h>
 #include <string.h>
 
-//Standart inputda kalan fazla karakterleri satır sonuna kadar temizler.
+//Standart inputda kalan fazla karakterleri satır sonuna kadar temizleme fonksiyonu.
 static void clear_input_buffer(void) {
     int c;
     while ((c = getchar()) != EOF && c != '\n') {
     }
 }
 
+//├───────────────────────────────┤ EKRAN KONTROLÜ FONKSIYONLARI ├───────────────────────────────┤
 
-// İşletim sistemine uygun komutu çalıştırarak terminal ekranını temizleme.
+// İşletim sistemine uygun komutu çalıştırarak terminal ekranını temizleme fonksiyonu.
 void ui_clear_screen(void) {
-    #ifdef _WIN32
+#ifdef _WIN32
     system("cls");
-    #else
+#else
     system("clear");
-    #endif
+#endif
+}
+
+//Kullanıcının ekrandaki bilgiyi okuyabilmesi için Enter tuşuna basmasını bekleten fonksiyon.
+void ui_wait_enter(void) {
+    printf("Devam etmek için Enter'a basın.");
+    clear_input_buffer();
+}
+
+//├───────────────────────────────┤ DASHBOARD, DURUM MESAJI VE ANA MENÜ FONKSİYONLARI ├───────────────────────────────┤
+
+//Mevcut ağın özet istatistiklerini, binalarını ve fiber hatlarını üst panelde listeleyen fonksiyon.
+void ui_draw_dashboard(const Graph *g) {
+    if (g == NULL) {
+        printf("[HATA] Ağ verisi bulunamadı (NULL).\n");
+        return;
+    }
+    int max_edge_count = (g->building_count * (g->building_count - 1)) / 2;
+    printf("================ MEVCUT AĞ DURUMU ================\n");
+    printf("Binalar: %d | Hatlar: %d/%d | Toplam Maliyet: %.2f TL\n", g->building_count, g->edge_count, max_edge_count, graph_total_cost(g));
+    printf("--------------------------------------------------\n");
+
+    if (g->building_count > UI_MAX_DISPLAY_BUILDINGS || g->edge_count > UI_MAX_DISPLAY_EDGES) {
+        printf("[BİLGİ] Ağ büyük olduğu için detay listesi gizlendi.\n");
+        printf("==================================================\n");
+        return;
+    }
+    printf("Binalar:\n");
+    if (g->building_count <= 0) {
+        printf("Henüz eklenmiş bir bina yok!\n");
+    } else {
+        for (int i = 0; i != g->building_count; i++) {
+            printf("  [%d] %s\n", i, g->buildings[i].name);
+        }
+    }
+    printf("\nFiber Hatlar:\n");
+    if (g->edge_count <= 0) {
+        printf("Henüz eklenmiş bir hat yok!\n");
+    } else {
+        for (int i = 0; i != g->edge_count; i++) {
+            printf("  (%d) %s <-> (%d) %s : %.2f TL\n", g->edges[i].u, g->buildings[g->edges[i].u].name, g->edges[i].v, g->buildings[g->edges[i].v].name, g->edges[i].cost);
+        }
+    }
+    printf("==================================================\n");
 }
