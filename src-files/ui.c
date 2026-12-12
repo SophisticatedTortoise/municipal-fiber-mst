@@ -248,3 +248,20 @@ int ui_read_int(const char *prompt) {
     }
     return value;
 }
+
+// Kullanıcıdan güvenli şekilde ondalıklı sayı okuyan fonksiyon.
+double ui_read_double(const char *prompt) {
+    int result = 0;
+    double value = 0.0;
+    while (result != 1) {
+        if (prompt != NULL) {
+            printf("%s", prompt);
+        }
+        result = scanf("%lf", &value);
+        clear_input_buffer();
+        if (result != 1) {
+            printf("[HATA] Lütfen geçerli bir sayı girin.\n");
+        }
+    }
+    return value;
+}
