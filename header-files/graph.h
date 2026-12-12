@@ -5,7 +5,7 @@
 
 // UYARI KODLARI - FONKSİYONLARDAN SONRA RETURNLENECEK KODLAR -
 // Graph.c dosyasında olan fonksiyonlar çalışırken hataları printlerse arayüzü bozacağından dolayı,
-// sonradan ekleyeceğim graph_print_messages fonksiyonunda kafa karışıklığı yaratmasın diye her return kodunu defineladım.
+// sonradan ekleyeceğim ui_print_status fonksiyonunda kafa karışıklığı yaratmasın diye her return kodunu defineladım.
 
 #define SUC_FUNCTION         1  // Başarılı işlem
 #define ERR_NULL           (-1) // Graph veya isim NULL (Boş) hatası.
