@@ -1,6 +1,8 @@
 #ifndef MST_H
 #define MST_H
 
+#include <stdbool.h>
+
 #include "graph.h"
 
 //├───────────────────────────────┤ MST VERİ YAPISI ├───────────────────────────────┤
@@ -13,7 +15,7 @@ typedef struct {
     double original_cost;       // Orijinal ağın toplam maliyeti
     double savings_amount;      // Sağlanan toplam maliyet tasarrufu (TL)
     double savings_percentage;  // Maliyet tasarruf oranı (%)
-    int is_connected;           // 1: Tüm binalar bağlı, 0: Ağda kopuk kümeler var
+    bool is_connected;           // 1: Tüm binalar bağlı, 0: Ağda kopuk kümeler var
     int component_count;        // Ağdaki bağımsız bileşen (küme) sayısı
     double elapsed_time;        // Algoritmanın çalışma süresi (ms)
 } MSTResult;

@@ -96,13 +96,13 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
 **Hedef:** Ödevin temel çıktıları olan seçilen hatları, toplam kurulum maliyetini ve tasarruf yüzdesini hesaplamak.
 
-* [ ] **Union-Find (Disjoint Set) Modülü:**
+* [X] **Union-Find (Disjoint Set) Modülü:**
 
   * `find` fonksiyonunu *Path Compression* ile kur.
 
   * `union` fonksiyonunu *Union by Rank* ile kur.
 
-* [ ] **Kruskal Algoritması:**
+* [X] **Kruskal Algoritması:**
 
   * Orijinal hat listesini bozmamak için geçici bir kopyasını oluştur.
 
@@ -112,11 +112,11 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
   * Seçilen hat sayısı `(Aktif Bina Sayısı - 1)` olduğunda döngüyü erken bitir.
 
-* [ ] **Bağlantılılık (Connectivity) Kontrolü:**
+* [X] **Bağlantılılık (Connectivity) Kontrolü:**
 
   * Algoritma bittiğinde seçilen hat sayısı `(Aktif Bina Sayısı - 1)` değerinden küçükse graf bağlantısızdır. Kullanıcıya izole binalar olduğunu ve tam bir MST kurulamadığını bildir.
 
-* [ ] **Maliyet ve Tasarruf Hesabı:**
+* [X] **Maliyet ve Tasarruf Hesabı:**
 
   * Tüm olası hatların toplam maliyeti: $M_{\text{toplam}}$
 
@@ -127,7 +127,7 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
   * Tasarruf Yüzdesi:
 
     $$
-    \text{Tasarruf (\%)} = \left( \frac{M_{\text{toplam}} - M_{\text{mst}}}{M_{\text{toplam}}} \right) \times 100
+    \text{Tasarruf (%)} = \left( \frac{M_{\text{toplam}} - M_{\text{mst}}}{M_{\text{toplam}}} \right) \times 100
     $$
 
 * [ ] **Sonuç Raporu Ekranı:** Seçilen fiber hatlarını, toplam kurulum maliyetini, kurtarılan tutarı ve tasarruf yüzdesini düzenli bir tablo olarak bas.
