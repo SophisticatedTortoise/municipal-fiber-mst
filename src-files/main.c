@@ -1,8 +1,20 @@
 #include <stdio.h>
+//alttaki türkçe harfleri okumak için gerekli include sadece windows bilgisayarlarda çalışsın diye ifdef kullandım.
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "graph.h"
 #include "ui.h"
 
 int main(void) {
+    //Türkçe harflerin okunmasını düzeltmek için ekledim.
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+
+    //main.c v1 - temel menü döngüsünü çalıştırma.
     Graph g;
     int init_result = graph_init(&g);
     if (init_result != SUC_FUNCTION) {
