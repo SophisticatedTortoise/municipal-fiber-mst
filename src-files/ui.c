@@ -229,3 +229,22 @@ void ui_handle_remove_menu(Graph *g) {
         }
     }
 }
+
+//├───────────────────────────────┤ GÜVENLİ İNPUT YARDIMCI FONKSİYONLARI ├───────────────────────────────┤
+
+// Kullanıcıdan güvenli şekilde tam sayı okuyan fonksiyon.
+int ui_read_int(const char *prompt) {
+    int result = 0;
+    int value = 0;
+    while (result != 1) {
+        if (prompt != NULL) {
+            printf("%s", prompt);
+        }
+        result = scanf("%d", &value);
+        clear_input_buffer();
+        if (result != 1) {
+            printf("[HATA] Lütfen geçerli bir tam sayı girin.\n");
+        }
+    }
+    return value;
+}
