@@ -130,13 +130,13 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
     \text{Tasarruf (%)} = \left( \frac{M_{\text{toplam}} - M_{\text{mst}}}{M_{\text{toplam}}} \right) \times 100
     $$
 
-* [ ] **Sonuç Raporu Ekranı:** Seçilen fiber hatlarını, toplam kurulum maliyetini, kurtarılan tutarı ve tasarruf yüzdesini düzenli bir tablo olarak bas.
+* [X] **Sonuç Raporu Ekranı:** Seçilen fiber hatlarını, toplam kurulum maliyetini, kurtarılan tutarı ve tasarruf yüzdesini düzenli bir tablo olarak bas.
 
 ### Faz 4: Hazır Senaryo ve Performans Testi (Benchmark)
 
 **Hedef:** Sunum ve test aşamasını hızlandırmak, algoritmanın ölçeklenebilirliğini kanıtlamak.
 
-* [ ] **Seçenek 5 (Rastgele Belediye Senaryosu):**
+* [X] **Seçenek 5 (Rastgele Belediye Senaryosu):**
 
   * Kullanıcıdan hedef bina sayısı ( $V$ ) ve hat sayısı ( $E$ ) al.
 
