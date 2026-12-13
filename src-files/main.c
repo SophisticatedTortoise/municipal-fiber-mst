@@ -1,5 +1,6 @@
 #include <stdio.h>
-
+#include <stdlib.h>
+#include <time.h>
 // Windows konsolunda UTF-8 (Türkçe karakter) desteği ve Sleep() fonksiyonu için gerekli kütüphane.
 #ifdef _WIN32
 #include <windows.h>
@@ -18,6 +19,7 @@
 //├───────────────────────────────┤ ANA PROGRAM AKIŞI ├───────────────────────────────┤
 
 int main(void) {
+    srand((unsigned int)time(NULL));
     // Windows terminalinde Türkçe karakterlerin düzgün okunup yazdırılması için UTF-8 kodlamasını etkinleştir.
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -50,6 +52,10 @@ int main(void) {
                 ui_handle_remove_menu(&g);
                 break;
             case 3: {
+                status_code = ui_handle_random_generate(&g);
+                break;
+            }
+            case 4: {
                 // Kruskal algoritması ile MST hesapla ve sonuç raporunu göster.
                 MSTResult result;
                 int mst_status = mst_compute_kruskal(&g, &result);
@@ -61,7 +67,7 @@ int main(void) {
                 }
                 break;
             }
-            case 4: {
+            case 5: {
                 // Ağ zaten boşsa onay istemeden bilgi mesajı göster.
                 if (g.building_count == 0) {
                     status_code = UI_INFO_GRAPH_EMPTY;

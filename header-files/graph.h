@@ -4,6 +4,8 @@
 //├───────────────────────────────┤ SABİTLER VE DÖNÜŞ KODLARI ├───────────────────────────────┤
 
 #define MAX_BUILDING_NAME 64
+#define MAX_RANDOM_EDGES 20000
+#define MAX_RANDOM_BUILDINGS 1080
 
 // Fonksiyonların doğrudan ekrana hata basıp arayüzü bozmaması ve tüm mesajların
 // ui_print_status üzerinden tek merkezden yönetilmesi için kullanılan dönüş kodları.
@@ -15,6 +17,11 @@
 #define ERR_INVALID_COST   (-5) // Geçersiz maliyet değeri (<= 0)
 #define ERR_EDGE_EXISTS    (-6) // İki bina arasında zaten hat bulunması
 #define ERR_NOT_FOUND      (-7) // Aranan bina veya hat bulunamadı
+#define ERR_MAX_BUILDINGS  (-8)   // Bina sayısı izin verilen maksimum limiti aştığında (building_count > MAX_RANDOM_BUILDINGS)
+#define ERR_MAX_EDGES      (-9)   // Hat sayısı olası veya izin verilen maksimum limiti aştığında (edge_count > max_edges)
+#define ERR_COST_MAX       (-90)  // Minimum maliyet, maksimum maliyete eşit veya büyük olduğunda (min_cost >= max_cost)
+#define ERR_MIN_BUILDINGS  (-91)  // Bina sayısı 2'den az olduğunda (building_count < 2)
+#define ERR_NO_EDGES       (-92)  // Hat sayısı 1'den az olduğunda (edge_count <= 0)
 
 //├───────────────────────────────┤ GRAF VERİ YAPILARI ├───────────────────────────────┤
 
@@ -76,4 +83,8 @@ int graph_edge_exists(const Graph *g, int u, int v);
 // Graftaki tüm fiber hatların toplam kurulum maliyetini hesaplayan fonksiyon.
 double graph_total_cost(const Graph *g);
 
+//├───────────────────────────────┤ SENARYO OLUŞTRUMA ├───────────────────────────────┤
+
+//Otomatik senaryo oluşturur, belirli sayıdaki binaları, hatları ve maliyetleri otomatik olarak ekler.
+int graph_generate_random(Graph *g, int building_count, int edge_count, double min_cost, double max_cost);
 #endif // GRAPH_H

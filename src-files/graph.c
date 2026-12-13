@@ -1,5 +1,6 @@
 #include "graph.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -194,4 +195,59 @@ double graph_total_cost(const Graph *g) {
         total += g->edges[i].cost;
     }
     return total;
+}
+
+//├───────────────────────────────┤ SENARYO OLUŞTRUMA ├───────────────────────────────┤
+
+//Otomatik senaryo oluşturur, belirli sayıdaki binaları, hatları ve maliyetleri otomatik olarak ekler.
+int graph_generate_random(Graph *g, int building_count, int edge_count, double min_cost, double max_cost) {
+    if (g == NULL) return ERR_NULL;
+    if (building_count < 2) return ERR_MIN_BUILDINGS;
+    if (building_count > MAX_RANDOM_BUILDINGS) return ERR_MAX_BUILDINGS;
+    int max_edges = (building_count * (building_count - 1))/2;
+    if (max_edges > MAX_RANDOM_EDGES) max_edges = MAX_RANDOM_EDGES;
+    if (edge_count <= 0) return ERR_NO_EDGES;
+    if (edge_count > max_edges) return ERR_MAX_EDGES;
+    if (min_cost <= 0) return ERR_INVALID_COST;
+    if (min_cost >= max_cost) return ERR_COST_MAX;
+
+    int reset_res = graph_reset(g);
+    if (reset_res != SUC_FUNCTION) return reset_res;
+
+    // Rastgele belediye binası isimlendirmesi için ilçe/semt ve kurum listeleri (40 x 27 = 1080 benzersiz kombinasyon).
+    static const char *RANDOM_ZONES[] = {
+        "Konak", "Karşıyaka", "Bornova", "Buca", "Bayraklı", "Çiğli", "Karabağlar", "Gaziemir", "Balçova", "Narlıdere",
+        "Güzelbahçe", "Urla", "Çeşme", "Seferihisar", "Foça", "Menemen", "Aliağa", "Torbalı", "Menderes", "Kemalpaşa",
+        "Selçuk", "Tire", "Ödemiş", "Bergama", "Dikili", "Karaburun", "Alsancak", "Bostanlı", "Mavişehir", "Göztepe",
+        "Güzelyalı", "Hatay", "Üçyol", "Üçkuyular", "Şirinyer", "Özkanlar", "Manavkuyu", "İnciraltı", "Alaçatı", "Yeşilyurt"
+    };
+
+    static const char *RANDOM_TYPES[] = {
+        "Belediye Binası", "Hizmet Binası", "Ek Hizmet Binası", "Kültür Merkezi", "Gençlik Merkezi", "Sanat Merkezi",
+        "Kongre Merkezi", "Eğitim Merkezi", "Halk Kütüphanesi", "İtfaiye İstasyonu","Zabıta Merkezi", "Zabıta Karakolu",
+        "Fen İşleri Binası", "Su İdaresi Binası", "İmar Müdürlüğü","Sağlık Merkezi", "Tıp Merkezi", "Spor Tesisi",
+        "Spor Kompleksi", "Arşiv Binası","Trafo Merkezi", "Veri Merkezi", "İletişim Merkezi", "Destek Binası",
+        "Ulaşım Merkezi", "Bakım Tesisi", "Lojistik Merkezi"
+    };
+    int zone_count = sizeof(RANDOM_ZONES) / sizeof(RANDOM_ZONES[0]);
+    int type_count = sizeof(RANDOM_TYPES) / sizeof(RANDOM_TYPES[0]);
+    int z_offset = rand() % zone_count;
+    int t_offset = rand() % type_count;
+
+    for (int i = 0; i != building_count; i++) {
+        char name[MAX_BUILDING_NAME];
+        snprintf(name, sizeof(name), "%s %s", RANDOM_ZONES[(i + z_offset) % zone_count], RANDOM_TYPES[(i + t_offset) % type_count]);
+        int res = graph_add_building(g, name);
+        if (res < 0) return res;
+    }
+    while (g->edge_count < edge_count) {
+        int u = rand() % building_count;
+        int v = rand() % building_count;
+        if (u == v) continue;
+        double cost = min_cost + ((double)rand() / (double)RAND_MAX) * (max_cost - min_cost);
+        int res = graph_add_edge(g, u, v, cost);
+        if (res == ERR_EDGE_EXISTS) continue;
+        if (res != SUC_FUNCTION) return res;
+    }
+    return SUC_FUNCTION;
 }

@@ -19,6 +19,7 @@
 #define UI_SUC_EDGE_REMOVED     13   // Fiber hat başarıyla silindi
 #define UI_SUC_GRAPH_RESET      14   // Ağ başarıyla sıfırlandı
 #define UI_INFO_GRAPH_EMPTY     15   // Zaten boş olan ağ sıfırlanmaya çalışıldı
+#define UI_SUC_RANDOM_GENERATED 71   // Rastgele ağ senaryosu başarıyla oluşturulduğunda
 #define UI_ERR_INVALID_CHOICE (-10)  // Menüde geçersiz seçenek girildi
 #define UI_ERR_MIN_BUILDINGS  (-11)  // Bina sayısı 2'nin altındayken hat eklenmeye çalışıldı
 #define UI_ERR_NO_BUILDINGS   (-12)  // Ağda bina yokken bina silinmeye çalışıldı
@@ -71,6 +72,8 @@ void ui_handle_add_menu(Graph *g);
 
 // Bina ve fiber hat silme alt menüsünü yöneten fonksiyon.
 void ui_handle_remove_menu(Graph *g);
+
+int ui_handle_random_generate(Graph *g);
 
 //├───────────────────────────────┤ GÜVENLİ INPUT YARDIMCI FONKSİYONLARI ├───────────────────────────────┤
 

@@ -43,29 +43,34 @@ void ui_draw_dashboard(const Graph *g) {
     printf(UI_SUBHEAD "Toplam Maliyet: " UI_VALUE "%.2f TL" COLOR_RESET "\n", graph_total_cost(g));
     printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
 
-    if (g->building_count > UI_MAX_DISPLAY_BUILDINGS || g->edge_count > UI_MAX_DISPLAY_EDGES) {
-        printf(COLOR_CYAN "[BİLGİ] Ağ büyük olduğu için detay listesi gizlendi." COLOR_RESET "\n");
-        printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
-        return;
-    }
+    const int building_limit = (g->building_count > UI_MAX_DISPLAY_BUILDINGS && g->building_count > 5) ? 5 : g->building_count;
+    const int edge_limit = (g->edge_count > UI_MAX_DISPLAY_EDGES && g->edge_count > 5) ? 5 : g->edge_count;
+
     printf(UI_SUBHEAD "Binalar:" COLOR_RESET "\n");
     if (g->building_count <= 0) {
         printf(UI_MUTED "Henüz eklenmiş bir bina yok!" COLOR_RESET "\n");
     } else {
-        for (int i = 0; i != g->building_count; i++) {
+        for (int i = 0; i < building_limit; i++) {
             printf("  " UI_KEY "[%d]" COLOR_RESET UI_TEXT " %s" COLOR_RESET "\n", i, g->buildings[i].name);
         }
+        if (g->building_count > building_limit) {
+            printf("  " UI_MUTED "... ve %d bina daha (toplam %d bina)" COLOR_RESET "\n", g->building_count - building_limit, g->building_count);
+        }
     }
+
     printf("\n" UI_SUBHEAD "Fiber Hatlar:" COLOR_RESET "\n");
     if (g->edge_count <= 0) {
         printf(UI_MUTED "Henüz eklenmiş bir hat yok!" COLOR_RESET "\n");
     } else {
-        for (int i = 0; i != g->edge_count; i++) {
+        for (int i = 0; i < edge_limit; i++) {
             printf("  " UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER "<-> "
                    UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER ": " UI_VALUE "%.2f TL" COLOR_RESET "\n",
                    g->edges[i].u, g->buildings[g->edges[i].u].name,
                    g->edges[i].v, g->buildings[g->edges[i].v].name,
                    g->edges[i].cost);
+        }
+        if (g->edge_count > edge_limit) {
+            printf("  " UI_MUTED "... ve %d hat daha (toplam %d hat)" COLOR_RESET "\n", g->edge_count - edge_limit, g->edge_count);
         }
     }
     printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
@@ -92,6 +97,9 @@ void ui_print_status(int status_code) {
             break;
         case UI_SUC_GRAPH_RESET:
             printf(COLOR_GREEN "[BAŞARILI] Ağ tamamen sıfırlandı." COLOR_RESET "\n");
+            break;
+        case UI_SUC_RANDOM_GENERATED:
+            printf(COLOR_GREEN "[BAŞARILI] Rastgele belediye fiber ağı oluşturuldu." COLOR_RESET "\n");
             break;
         case UI_ERR_INVALID_CHOICE:
             printf(COLOR_RED "[HATA] Geçersiz menü seçimi." COLOR_RESET "\n");
@@ -135,6 +143,21 @@ void ui_print_status(int status_code) {
         case ERR_MST_NO_EDGES:
             printf(COLOR_RED "[HATA] MST hesaplamak için en az 1 fiber hat gerekir." COLOR_RESET "\n");
             break;
+        case ERR_MAX_BUILDINGS:
+            printf(COLOR_RED "[HATA] Maksimum bina sayısı (%d) aşıldı." COLOR_RESET "\n", MAX_RANDOM_BUILDINGS);
+            break;
+        case ERR_MAX_EDGES:
+            printf(COLOR_RED "[HATA] Girilen hat sayısı bu ağ için izin verilen maksimum sınırı aşıyor." COLOR_RESET "\n");
+            break;
+        case ERR_COST_MAX:
+            printf(COLOR_RED "[HATA] Maksimum maliyet, minimum maliyetten büyük olmalıdır." COLOR_RESET "\n");
+            break;
+        case ERR_MIN_BUILDINGS:
+            printf(COLOR_RED "[HATA] Rastgele ağ oluşturmak için en az 2 bina gereklidir." COLOR_RESET "\n");
+            break;
+        case ERR_NO_EDGES:
+            printf(COLOR_RED "[HATA] Rastgele ağ oluşturmak için en az 1 fiber hat gereklidir." COLOR_RESET "\n");
+            break;
         default:
             printf(COLOR_RED "[HATA] Bilinmeyen işlem durumu." COLOR_RESET "\n");
             break;
@@ -146,8 +169,9 @@ void ui_print_main_menu(void) {
     printf("\n" UI_BORDER "─────────────────────────── " UI_TITLE "ANA MENÜ" COLOR_RESET UI_BORDER " ───────────────────────────" COLOR_RESET "\n");
     printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Ekle (Bina / Hat)" COLOR_RESET "\n");
     printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Sil (Bina / Hat)" COLOR_RESET "\n");
-    printf("  " UI_KEY "[3]" COLOR_RESET UI_TEXT " MST Hesapla (Ağı Optimize Et)" COLOR_RESET "\n");
-    printf("  " UI_KEY "[4]" COLOR_RESET UI_TEXT " Ağı Sıfırla" COLOR_RESET "\n");
+    printf("  " UI_KEY "[3]" COLOR_RESET UI_TEXT " Rastgele Ağ Üret" COLOR_RESET "\n");
+    printf("  " UI_KEY "[4]" COLOR_RESET UI_TEXT " MST Hesapla (Ağı Optimize Et)" COLOR_RESET "\n");
+    printf("  " UI_KEY "[5]" COLOR_RESET UI_TEXT " Ağı Sıfırla" COLOR_RESET "\n");
     printf("  " UI_MUTED "[0] Çıkış" COLOR_RESET "\n");
     printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
 }
@@ -366,4 +390,51 @@ void ui_read_line(const char *prompt, char *buffer, const int max_length) {
             clear_input_buffer();
         }
     }
+}
+
+// Kullanıcıdan parametreleri alarak rastgele belediye fiber ağı üretimini yöneten fonksiyon.
+int ui_handle_random_generate(Graph *g) {
+    if (g == NULL) return ERR_NULL;
+
+    if (g->building_count > 0) {
+        char answer[8];
+        int confirmed = -1;
+        while (confirmed == -1) {
+            ui_read_line(COLOR_CYAN "[BİLGİ]" COLOR_RESET " Mevcut ağ silinip yerine rastgele ağ oluşturulacak, onaylıyor musunuz? (E: Evet, H: Hayır): ", answer, 8);
+            if ((answer[0] == 'E' || answer[0] == 'e') && answer[1] == '\0') confirmed = 1;
+            else if ((answer[0] == 'H' || answer[0] == 'h') && answer[1] == '\0') confirmed = 0;
+            else printf(COLOR_CYAN "[BİLGİ]" COLOR_RESET " Lütfen sadece 'E' veya 'H' girin.\n");
+        }
+        if (confirmed == 0) {
+            return UI_STATUS_NONE;
+        }
+    }
+    char prompt[128];
+    snprintf(prompt, sizeof(prompt), "Bina sayısı (2 - %d): ", MAX_RANDOM_BUILDINGS);
+    const int building_count = ui_read_int(prompt);
+
+    if (building_count < 2) return ERR_MIN_BUILDINGS;
+    if (building_count > MAX_RANDOM_BUILDINGS) return ERR_MAX_BUILDINGS;
+
+    int max_edges = (building_count * (building_count - 1)) / 2;
+
+    if (max_edges > MAX_RANDOM_EDGES) max_edges = MAX_RANDOM_EDGES;
+
+    snprintf(prompt, sizeof(prompt), "Fiber hat sayısı (1 - %d | tam bağlı min %d): ", max_edges, building_count - 1);
+    const int edge_count = ui_read_int(prompt);
+
+    if (edge_count <= 0) return ERR_NO_EDGES;
+    if (edge_count > max_edges) return ERR_MAX_EDGES;
+
+    const double min_cost = ui_read_double("Minimum maliyet (TL): ");
+
+    if (min_cost <= 0) return ERR_INVALID_COST;
+    const double max_cost = ui_read_double("Maksimum maliyet (TL): ");
+
+    if (min_cost >= max_cost) return ERR_COST_MAX;
+    const int result = graph_generate_random(g, building_count, edge_count, min_cost, max_cost);
+
+    if (result == SUC_FUNCTION) return UI_SUC_RANDOM_GENERATED;
+
+    return result;
 }
