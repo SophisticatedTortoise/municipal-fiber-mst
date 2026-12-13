@@ -1,3 +1,8 @@
+![Language](https://img.shields.io/badge/Language-C-00599C?style=flat-square&logo=c&logoColor=white)
+![Algorithm](https://img.shields.io/badge/Algorithm-Kruskal_MST%2FMSF-2EA44F?style=flat-square)
+![Complexity](https://img.shields.io/badge/Time_Complexity-O(E_log_E)-blue?style=flat-square)
+![Dependencies](https://img.shields.io/badge/Dependencies-Zero-lightgrey?style=flat-square)
+
 # Belediye Fiber Optik Ağ Optimizasyonu (Kruskal MST)
 
 - **Öğrenci:** Efe Bakırcı
