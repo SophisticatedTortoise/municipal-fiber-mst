@@ -4,6 +4,55 @@
 #include <stdlib.h>
 #include <string.h>
 
+// UTF-8 metindeki görünür karakter sayısını döndürür (Türkçe harflerde sütun kaymasını önler).
+static int utf8_strlen(const char *s) {
+    int count = 0;
+    while (*s) {
+        if (((unsigned char)*s & 0xC0) != 0x80) {
+            count++;
+        }
+        s++;
+    }
+    return count;
+}
+
+// UTF-8 metnin ilk max_chars karakterini çok baytlı harfleri bölmeden yazdırır.
+static void utf8_print_n(const char *s, int max_chars) {
+    int printed = 0;
+    const unsigned char *p = (const unsigned char *)s;
+    while (*p && printed < max_chars) {
+        putchar(*p++);
+        while ((*p & 0xC0) == 0x80) {
+            putchar(*p++);
+        }
+        printed++;
+    }
+}
+
+// "(id) Bina Adı" hücresini renkli, sabit genişlikli ve taşma korumalı yazdırır.
+static void ui_print_building_cell(int id, const char *name, int width) {
+    if (name == NULL) name = "";
+
+    char id_buf[16];
+    const int id_len = snprintf(id_buf, sizeof(id_buf), "(%d)", id);
+    const int name_len = utf8_strlen(name);
+    const int max_name = width - id_len - 1;
+
+    printf(UI_KEY "%s " UI_TEXT, id_buf);
+
+    if (name_len <= max_name) {
+        printf("%s" COLOR_RESET "%*s", name, max_name - name_len, "");
+    } else if (max_name > 3) {
+        utf8_print_n(name, max_name - 3);
+        printf("..." COLOR_RESET);
+    } else if (max_name > 0) {
+        utf8_print_n(name, max_name);
+        printf(COLOR_RESET);
+    } else {
+        printf(COLOR_RESET);
+    }
+}
+
 // Standart inputta kalan fazla karakterleri satır sonuna kadar temizleme fonksiyonu.
 static void clear_input_buffer(void) {
     int c;
@@ -37,11 +86,11 @@ void ui_draw_dashboard(const Graph *g) {
         return;
     }
     int max_edge_count = (g->building_count * (g->building_count - 1)) / 2;
-    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━ " UI_TITLE "MEVCUT AĞ DURUMU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ " UI_TITLE "MEVCUT AĞ DURUMU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
     printf(UI_SUBHEAD "Binalar: " UI_VALUE "%d" COLOR_RESET UI_BORDER " │ ", g->building_count);
     printf(UI_SUBHEAD "Hatlar: " UI_VALUE "%d/%d" COLOR_RESET UI_BORDER " │ ", g->edge_count, max_edge_count);
     printf(UI_SUBHEAD "Toplam Maliyet: " UI_VALUE "%.2f TL" COLOR_RESET "\n", graph_total_cost(g));
-    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_BORDER "──────────────────────────────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
 
     const int building_limit = (g->building_count > UI_MAX_DISPLAY_BUILDINGS && g->building_count > 5) ? 5 : g->building_count;
     const int edge_limit = (g->edge_count > UI_MAX_DISPLAY_EDGES && g->edge_count > 5) ? 5 : g->edge_count;
@@ -50,30 +99,42 @@ void ui_draw_dashboard(const Graph *g) {
     if (g->building_count <= 0) {
         printf(UI_MUTED "Henüz eklenmiş bir bina yok!" COLOR_RESET "\n");
     } else {
-        for (int i = 0; i < building_limit; i++) {
-            printf("  " UI_KEY "[%d]" COLOR_RESET UI_TEXT " %s" COLOR_RESET "\n", i, g->buildings[i].name);
+        for (int i = 0; i < building_limit; i += 2) {
+            char id_buf[16];
+            int id_len = snprintf(id_buf, sizeof(id_buf), "[%d]", i);
+            int visible_len = 2 + id_len + 1 + utf8_strlen(g->buildings[i].name);
+            printf("  " UI_KEY "%s" COLOR_RESET UI_TEXT " %s" COLOR_RESET, id_buf, g->buildings[i].name);
+            if (i + 1 < building_limit) {
+                const int col_width = 45;
+                int pad = col_width - visible_len;
+                if (pad < 2) pad = 2; // Çok uzun isimde bile iki sütun birbirine yapışmasın
+                printf("%*s" UI_KEY "[%d]" COLOR_RESET UI_TEXT " %s" COLOR_RESET, pad, "", i + 1, g->buildings[i + 1].name);
+            }
+            printf("\n");
         }
         if (g->building_count > building_limit) {
             printf("  " UI_MUTED "... ve %d bina daha (toplam %d bina)" COLOR_RESET "\n", g->building_count - building_limit, g->building_count);
         }
     }
-
     printf("\n" UI_SUBHEAD "Fiber Hatlar:" COLOR_RESET "\n");
     if (g->edge_count <= 0) {
         printf(UI_MUTED "Henüz eklenmiş bir hat yok!" COLOR_RESET "\n");
     } else {
+        printf(UI_SUBHEAD "%-36s" UI_BORDER " │ " UI_SUBHEAD "%-36s" UI_BORDER " │ " UI_SUBHEAD "Maliyet (TL)" COLOR_RESET "\n", "Kaynak Bina", "Hedef Bina");
+        printf(UI_BORDER "─────────────────────────────────────┼──────────────────────────────────────┼─────────────" COLOR_RESET "\n");
         for (int i = 0; i < edge_limit; i++) {
-            printf("  " UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER "<-> "
-                   UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER ": " UI_VALUE "%.2f TL" COLOR_RESET "\n",
-                   g->edges[i].u, g->buildings[g->edges[i].u].name,
-                   g->edges[i].v, g->buildings[g->edges[i].v].name,
-                   g->edges[i].cost);
+            const Edge e = g->edges[i];
+            ui_print_building_cell(e.u, g->buildings[e.u].name, 36);
+            printf(UI_BORDER " │ " COLOR_RESET);
+            ui_print_building_cell(e.v, g->buildings[e.v].name, 36);
+            printf(UI_BORDER " │ " UI_VALUE "%9.2f TL" COLOR_RESET "\n", e.cost);
         }
         if (g->edge_count > edge_limit) {
-            printf("  " UI_MUTED "... ve %d hat daha (toplam %d hat)" COLOR_RESET "\n", g->edge_count - edge_limit, g->edge_count);
+            printf(UI_MUTED "... ve %d hat daha (toplam %d hat)" COLOR_RESET "\n",
+                   g->edge_count - edge_limit, g->edge_count);
         }
     }
-    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
 }
 
 // İşlem sonucuna karşılık gelen başarı veya hata mesajını ekrana yazdırma fonksiyonu.
@@ -166,14 +227,14 @@ void ui_print_status(int status_code) {
 
 // Ana menü seçeneklerini ekrana yazdırma fonksiyonu.
 void ui_print_main_menu(void) {
-    printf("\n" UI_BORDER "─────────────────────────── " UI_TITLE "ANA MENÜ" COLOR_RESET UI_BORDER " ───────────────────────────" COLOR_RESET "\n");
+    printf("\n" UI_BORDER "──────────────────────────────────────── " UI_TITLE "ANA MENÜ" COLOR_RESET UI_BORDER " ────────────────────────────────────────" COLOR_RESET "\n");
     printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Ekle (Bina / Hat)" COLOR_RESET "\n");
     printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Sil (Bina / Hat)" COLOR_RESET "\n");
     printf("  " UI_KEY "[3]" COLOR_RESET UI_TEXT " Rastgele Ağ Üret" COLOR_RESET "\n");
     printf("  " UI_KEY "[4]" COLOR_RESET UI_TEXT " MST Hesapla (Ağı Optimize Et)" COLOR_RESET "\n");
     printf("  " UI_KEY "[5]" COLOR_RESET UI_TEXT " Ağı Sıfırla" COLOR_RESET "\n");
     printf("  " UI_MUTED "[0] Çıkış" COLOR_RESET "\n");
-    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_BORDER "──────────────────────────────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
 }
 
 // Hesaplanan Kruskal MST sonucunu, maliyet tasarrufunu ve seçilen hatları ekrana yazdıran fonksiyon.
@@ -186,36 +247,40 @@ void ui_draw_mst_report(const Graph *g, const MSTResult *res) {
         strcpy(p, "MSF");
     }
     ui_clear_screen();
-    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━ " UI_TITLE "KRUSKAL MST SONUÇ RAPORU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ " UI_TITLE "KRUSKAL MST SONUÇ RAPORU" COLOR_RESET UI_BORDER " ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
     printf(UI_SUBHEAD "Bağlantı Durumu: " COLOR_RESET);
     if (res->is_connected == true) {
         printf(COLOR_GREEN "TAM BAĞLI (Tek Ağ)" COLOR_RESET "\n");
     } else {
         printf(UI_TEXT "KOPUK (%d bağımsız küme)" COLOR_RESET "\n", res->component_count);
-        printf(COLOR_YELLOW "[UYARI] Ağda bağlantısız binalar var; bağlı kümeler için en dü-\nşük maliyetli orman (MSF) hesaplandı." COLOR_RESET "\n");
+        printf(COLOR_YELLOW "[UYARI] Ağda bağlantısız binalar var; bağlı kümeler için\n        en düşük maliyetli orman (MSF) hesaplandı." COLOR_RESET "\n");
     }
-    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_BORDER "──────────────────────────────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
     printf(UI_SUBHEAD "Maliyet ve Performans Özeti:" COLOR_RESET "\n");
     printf("  " UI_KEY "Orijinal Ağ Maliyeti   : " COLOR_RESET UI_TEXT "%.2f TL" COLOR_RESET "\n", res->original_cost);
     printf("  " UI_KEY "Optimize (%s) Maliyet : " COLOR_RESET UI_TEXT "%.2f TL" COLOR_RESET "\n", p, res->mst_cost);
     printf("  " UI_KEY "Toplam Tasarruf        : " COLOR_RESET UI_TEXT "%.2f TL (%.2f%%)" COLOR_RESET "\n", res->savings_amount, res->savings_percentage);
     printf("  " UI_KEY "Seçilen Hat Sayısı     : " COLOR_RESET UI_TEXT "%d / %d hat" COLOR_RESET "\n", res->edge_count, g->edge_count);
     printf("  " UI_KEY "Hesaplama Süresi       : " COLOR_RESET UI_TEXT "%.3f ms" COLOR_RESET "\n", res->elapsed_time);
-    printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+    printf(UI_BORDER "──────────────────────────────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
     printf(UI_SUBHEAD "Seçilen Fiber Hatlar (En düşük maliyetli):" COLOR_RESET "\n");
-
-    int display_limit = (res->edge_count > UI_MAX_DISPLAY_EDGES) ? UI_MAX_DISPLAY_EDGES : res->edge_count;
-    for (int i = 0; i < display_limit; i++) {
-        printf("  " UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER "<-> "
-               UI_KEY "(%d)" COLOR_RESET UI_TEXT " %s " UI_BORDER ": " UI_VALUE "%.2f TL" COLOR_RESET "\n",
-               res->edges[i].u, g->buildings[res->edges[i].u].name,
-               res->edges[i].v, g->buildings[res->edges[i].v].name,
-               res->edges[i].cost);
+    printf(UI_SUBHEAD "%-36s" UI_BORDER " │ " UI_SUBHEAD "%-36s" UI_BORDER " │ " UI_SUBHEAD "Maliyet (TL)" COLOR_RESET "\n", "Kaynak Bina", "Hedef Bina");
+    printf(UI_BORDER "─────────────────────────────────────┼──────────────────────────────────────┼─────────────" COLOR_RESET "\n");
+    int mst_limit = res->edge_count;
+    if (res->edge_count > UI_MAX_DISPLAY_EDGES && res->edge_count > 5) {
+        mst_limit = 5;
     }
-    if (res->edge_count > UI_MAX_DISPLAY_EDGES) {
-        printf("  " UI_MUTED "... ve %d hat daha (toplam %d hat)" COLOR_RESET "\n", res->edge_count - UI_MAX_DISPLAY_EDGES, res->edge_count);
+    for (int i = 0; i < mst_limit; i++) {
+        const Edge e = res->edges[i];
+        ui_print_building_cell(e.u, g->buildings[e.u].name, 36);
+        printf(UI_BORDER " │ " COLOR_RESET);
+        ui_print_building_cell(e.v, g->buildings[e.v].name, 36);
+        printf(UI_BORDER " │ " UI_VALUE "%9.2f TL" COLOR_RESET "\n", e.cost);
     }
-    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
+    if (res->edge_count > mst_limit) {
+        printf(UI_MUTED "... ve %d hat daha (toplam %d hat)" COLOR_RESET "\n", res->edge_count - mst_limit, res->edge_count);
+    }
+    printf(UI_BORDER "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" COLOR_RESET "\n");
     ui_wait_enter();
 }
 
@@ -233,11 +298,11 @@ void ui_handle_add_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf("\n" UI_BORDER "──────────────────────── " UI_TITLE "EKLEME MENÜSÜ" COLOR_RESET UI_BORDER " ─────────────────────────" COLOR_RESET "\n");
+        printf("\n" UI_BORDER "───────────────────────────────────── " UI_TITLE "EKLEME MENÜSÜ" COLOR_RESET UI_BORDER " ──────────────────────────────────────" COLOR_RESET "\n");
         printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Bina Ekle" COLOR_RESET "\n");
         printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Fiber Hat Ekle" COLOR_RESET "\n");
         printf("  " UI_MUTED "[0] Ana Menüye Dön" COLOR_RESET "\n");
-        printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+        printf(UI_BORDER "──────────────────────────────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
         choice = ui_read_int("Seçiminiz: ");
         switch (choice) {
             case 1: {
@@ -288,12 +353,11 @@ void ui_handle_remove_menu(Graph *g) {
         ui_clear_screen();
         ui_draw_dashboard(g);
         ui_print_status(status_code);
-        printf(
-            "\n" UI_BORDER "───────────────────────── " UI_TITLE "SİLME MENÜSÜ" COLOR_RESET UI_BORDER " ─────────────────────────" COLOR_RESET "\n");
+        printf("\n" UI_BORDER "────────────────────────────────────── " UI_TITLE "SİLME MENÜSÜ" COLOR_RESET UI_BORDER " ──────────────────────────────────────" COLOR_RESET "\n");
         printf("  " UI_KEY "[1]" COLOR_RESET UI_TEXT " Bina Sil" COLOR_RESET "\n");
         printf("  " UI_KEY "[2]" COLOR_RESET UI_TEXT " Fiber Hat Sil" COLOR_RESET "\n");
         printf("  " UI_MUTED "[0] Ana Menüye Dön" COLOR_RESET "\n");
-        printf(UI_BORDER "────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
+        printf(UI_BORDER "──────────────────────────────────────────────────────────────────────────────────────────" COLOR_RESET "\n");
         choice = ui_read_int("Seçiminiz: ");
         switch (choice) {
             case 1: {

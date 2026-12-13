@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define INITIAL_CAPACITY 8  // Dinamik diziler için başlangıç kapasitesi
 
@@ -223,11 +224,10 @@ int graph_generate_random(Graph *g, int building_count, int edge_count, double m
     };
 
     static const char *RANDOM_TYPES[] = {
-        "Belediye Binası", "Hizmet Binası", "Ek Hizmet Binası", "Kültür Merkezi", "Gençlik Merkezi", "Sanat Merkezi",
-        "Kongre Merkezi", "Eğitim Merkezi", "Halk Kütüphanesi", "İtfaiye İstasyonu","Zabıta Merkezi", "Zabıta Karakolu",
-        "Fen İşleri Binası", "Su İdaresi Binası", "İmar Müdürlüğü","Sağlık Merkezi", "Tıp Merkezi", "Spor Tesisi",
-        "Spor Kompleksi", "Arşiv Binası","Trafo Merkezi", "Veri Merkezi", "İletişim Merkezi", "Destek Binası",
-        "Ulaşım Merkezi", "Bakım Tesisi", "Lojistik Merkezi"
+        "Belediye Binası", "Hizmet Binası", "Ek Hizmet Binası", "Kültür Merkezi", "Gençlik Merkezi", "Sanat Merkezi", "Kongre Merkezi",
+        "Eğitim Merkezi", "Halk Kütüphanesi", "İtfaiye İstasyonu","Zabıta Merkezi", "Zabıta Karakolu", "Fen İşleri Binası",
+        "Su İdaresi Binası", "İmar Müdürlüğü","Sağlık Merkezi", "Tıp Merkezi", "Spor Tesisi","Spor Kompleksi", "Arşiv Binası",
+        "Trafo Merkezi", "Veri Merkezi", "İletişim Merkezi", "Destek Binası", "Ulaşım Merkezi", "Bakım Tesisi", "Lojistik Merkezi"
     };
     int zone_count = sizeof(RANDOM_ZONES) / sizeof(RANDOM_ZONES[0]);
     int type_count = sizeof(RANDOM_TYPES) / sizeof(RANDOM_TYPES[0]);
@@ -244,7 +244,13 @@ int graph_generate_random(Graph *g, int building_count, int edge_count, double m
         int u = rand() % building_count;
         int v = rand() % building_count;
         if (u == v) continue;
-        double cost = min_cost + ((double)rand() / (double)RAND_MAX) * (max_cost - min_cost);
+        double raw_cost = min_cost + ((double)rand() / (double)RAND_MAX) * (max_cost - min_cost);
+        double cost;
+        if (max_cost - min_cost >= 20.0) {
+            cost = ceil(raw_cost / 10.0) * 10.0;
+        } else {
+            cost = ceil(raw_cost);
+        }
         int res = graph_add_edge(g, u, v, cost);
         if (res == ERR_EDGE_EXISTS) continue;
         if (res != SUC_FUNCTION) return res;

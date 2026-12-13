@@ -7,7 +7,7 @@
 //├───────────────────────────────┤ EKRAN LİMİT SABİTLERİ ├───────────────────────────────┤
 
 #define UI_MAX_DISPLAY_BUILDINGS 15  // Dashboard'da detaylı listelenecek maksimum bina sayısı
-#define UI_MAX_DISPLAY_EDGES     25  // Dashboard'da detaylı listelenecek maksimum hat sayısı
+#define UI_MAX_DISPLAY_EDGES     20  // Dashboard'da detaylı listelenecek maksimum hat sayısı
 
 //├───────────────────────────────┤ ARAYÜZ DURUM VE HATA KODLARI ├───────────────────────────────┤
 
