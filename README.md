@@ -9,6 +9,8 @@
 - **Öğrenci Numarası:** 25070001028
 - **Üniversite:** Yaşar Üniversitesi
 - **Ders:** COMP 2233 – Data Structures and Algorithms (Veri Yapıları ve Algoritmalar)
+  
+[![github](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/github_vector.svg)](https://github.com/SophisticatedTortoise/municipal-fiber-mst/)
 
 ---
 
