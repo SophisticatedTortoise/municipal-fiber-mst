@@ -277,7 +277,7 @@ void ui_draw_mst_report(const Graph *g, const MSTResult *res) {
         printf(UI_TEXT "KOPUK (%d bağımsız küme)" COLOR_RESET "\n", res->component_count);
         printf(
             COLOR_YELLOW
-            "[UYARI] Ağda bağlantısız binalar var; bağlı kümeler için\n        en düşük maliyetli orman (MSF) hesaplandı."
+            "[UYARI] Ağda bağlantısız binalar var; bağlı kümeler için en düşük maliyetli orman (MSF)\n        hesaplandı."
             COLOR_RESET "\n");
     }
     printf(

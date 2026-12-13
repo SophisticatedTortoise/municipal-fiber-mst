@@ -154,17 +154,17 @@ Koda başlamadan önce şu 3 temel kararı netleştir:
 
 Projeyi teslim etmeden önce şu senaryoların programını çökertmediğinden emin ol:
 
-* [ ] **Boş Ağ:** 0 bina varken "MST Hesapla" seçildiğinde uygun uyarı veriyor mu?
+* [X] **Boş Ağ:** 0 bina varken "MST Hesapla" seçildiğinde uygun uyarı veriyor mu?
 
-* [ ] **Tek Bina:** 1 bina ve 0 hat varken MST maliyeti 0 ve bölme hatası (`0/0` NaN) olmadan çalışıyor mu?
+* [X] **Tek Bina:** 1 bina ve 0 hat varken MST maliyeti 0 ve bölme hatası (`0/0` NaN) olmadan çalışıyor mu?
 
-* [ ] **Kopuk (Disconnected) Ağ:** 4 bina var ama 3. bina hiçbir yere bağlı değilse bunu tespit edip uyarıyor mu?
+* [X] **Kopuk (Disconnected) Ağ:** 4 bina var ama 3. bina hiçbir yere bağlı değilse bunu tespit edip uyarıyor mu?
 
-* [ ] **Aynı Maliyetli Hatlar:** Birden fazla hattın maliyeti eşitse algoritma sorunsuz bir geçerli MST seçiyor mu?
+* [X] **Aynı Maliyetli Hatlar:** Birden fazla hattın maliyeti eşitse algoritma sorunsuz bir geçerli MST seçiyor mu?
 
-* [ ] **Bina Silme Sonrası MST:** Ortadaki bir binayı sildikten sonra kalan ağda MST doğru hesaplanıyor mu?
+* [X] **Bina Silme Sonrası MST:** Ortadaki bir binayı sildikten sonra kalan ağda MST doğru hesaplanıyor mu?
 
-* [ ] **Bellek Sızıntısı (Memory Leak):** Ağı birkaç kez sıfırlayıp yeniden yüklediğinde veya programdan çıkarken ayrılan tüm dinamik bellekler serbest bırakılıyor mu?
+* [X] **Bellek Sızıntısı (Memory Leak):** Ağı birkaç kez sıfırlayıp yeniden yüklediğinde veya programdan çıkarken ayrılan tüm dinamik bellekler serbest bırakılıyor mu?
 
 ## 5. Akademik Dürüstlük ve Yapay Zeka Kullanım Beyanı
 

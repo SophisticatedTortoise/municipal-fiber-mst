@@ -11,3 +11,4 @@ add_executable(municipal-fiber-mst src-files/main.c
         header-files/ui.h)
 
 target_include_directories(municipal-fiber-mst PRIVATE header-files)
+add_compile_options(-Wall -Wextra)  

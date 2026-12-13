@@ -251,6 +251,8 @@ int graph_generate_random(Graph *g, int building_count, int edge_count, double m
         } else {
             cost = ceil(raw_cost);
         }
+        if (cost > max_cost) cost = max_cost;
+        if (cost > MAX_EDGE_COST) cost = MAX_EDGE_COST;
         int res = graph_add_edge(g, u, v, cost);
         if (res == ERR_EDGE_EXISTS) continue;
         if (res != SUC_FUNCTION) return res;
