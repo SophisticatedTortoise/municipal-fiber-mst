@@ -140,7 +140,7 @@ int graph_add_edge(Graph *g, int u, int v, double cost) {
     if (g == NULL) return ERR_NULL;
     if (u < 0 || u >= g->building_count || v < 0 || v >= g->building_count) return ERR_INVALID_ID;
     if (u == v) return ERR_SELF_LOOP;
-    if (cost <= 0) return ERR_INVALID_COST;
+    if (cost <= 0 || cost > MAX_EDGE_COST) return ERR_INVALID_COST;
     if (graph_edge_exists(g, u, v) == SUC_FUNCTION) return ERR_EDGE_EXISTS;
 
     // Kapasite dolduysa hat dizisini iki katına çıkar.
@@ -209,7 +209,7 @@ int graph_generate_random(Graph *g, int building_count, int edge_count, double m
     if (max_edges > MAX_RANDOM_EDGES) max_edges = MAX_RANDOM_EDGES;
     if (edge_count <= 0) return ERR_NO_EDGES;
     if (edge_count > max_edges) return ERR_MAX_EDGES;
-    if (min_cost <= 0) return ERR_INVALID_COST;
+    if (min_cost <= 0 || max_cost > MAX_EDGE_COST) return ERR_INVALID_COST;
     if (min_cost >= max_cost) return ERR_COST_MAX;
 
     int reset_res = graph_reset(g);

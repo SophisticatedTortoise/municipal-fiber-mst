@@ -6,6 +6,7 @@
 #define MAX_BUILDING_NAME 64
 #define MAX_RANDOM_EDGES 20000
 #define MAX_RANDOM_BUILDINGS 1080
+#define MAX_EDGE_COST 999999.99   // Tablo genişliğini (%9.2f TL) bozmayan maksimum fiber hat maliyeti
 
 // Fonksiyonların doğrudan ekrana hata basıp arayüzü bozmaması ve tüm mesajların
 // ui_print_status üzerinden tek merkezden yönetilmesi için kullanılan dönüş kodları.
